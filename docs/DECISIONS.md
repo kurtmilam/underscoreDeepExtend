@@ -360,8 +360,61 @@ Left for v2's design:
 
 - What an object merged over a Date in the target produces (Q8).
 - What the clone does with non-plain objects in the target (class instances,
-  objects with their own prototype).
+  objects with their own prototype). (Amended in 1.1.6: whatever it does, v2
+  skips `__proto__` source keys like 1.x does since 1.1.6, and its clone never
+  sets a prototype from data; see D15.)
 - How v2 treats primitive sources (Q15), together with skipping `null` and
   `undefined` sources (Q14).
 
 The two docs fixes (Q17, Q19) change only the README.
+
+## D15. `__proto__` keys in sources (2026-11-05, decided; shipped in 0.0.6 and 1.1.6)
+
+0.0.6 and 1.1.6 are security releases for advisory GHSA-v972-v5g6-fcg9
+(prototype pollution, CWE-1321). Up to 1.1.5, a `__proto__` key in a source,
+as `JSON.parse` produces it, could change `Object.prototype` or give an object
+in the result a prototype taken from the data (quirks log Q20). Affected:
+global pollution in 0.0.1–0.0.5 and 1.1.5 (0.0.1 also through a
+`constructor.prototype` path); a prototype replaced in the result only in
+0.0.2–1.1.5.
+
+- **Skip the key.** `procMain` skips a source key named `__proto__`, whatever
+  its value, at every depth. That blocks every path that reached
+  `Object.prototype` or a class instance's prototype, and the `null` case that
+  replaced a target object's prototype. The key is skipped silently, not
+  rejected with an error, so a merge that happens to contain the key keeps
+  working for every other key.
+- **Copy without the key.** Where a value is copied from a source, it goes
+  through `cloneValue`: if the injected `_.clone` turned the value's own
+  `__proto__` key into the copy's prototype (underscore, lodash 3), the copy is
+  made again from the value's other own keys. lodash 4's `_.clone` keeps the
+  key as an own data property; that is left as it was.
+- **`constructor` and `prototype` stay ordinary data keys.** They are
+  legitimate keys in JSON data, and in 1.1.5 neither reaches a prototype with
+  any library in the matrix (D6): a target's inherited `constructor` is a
+  function, which takes the assignment branch, so the source value becomes an
+  own property. Pinned by `test/characterization/data-keys.test.js`, written
+  before the fix and unchanged by it.
+- **Only inputs with a `__proto__` key change** (compatibility policy V.F.1),
+  so this ships as a patch. The rest of the suite passes unchanged.
+  `__proto__` values that used to throw where they were merged (strings,
+  numbers, booleans, arrays, and objects with their own `__proto__` key) are
+  now skipped (Q20).
+- **Tests run each attack in its own process.** `test/prototype-keys.test.js`
+  starts one child process per input and library
+  (`test/helpers/prototype-probe.js`), so a lost guard can't leak into other
+  tests. It checks that no built-in changed, that a class-instance target's
+  prototype is untouched, that `String({})` still works, and that every object
+  in the result keeps its usual prototype. An in-process test covers the same
+  paths and restores `Object.prototype` if a guard is lost.
+- **Complexity:** `procMain` goes from 5 to 6; the new `cloneValue` is 5 and
+  `withoutProtoKey` is 1. The highest per-function value is now 6 (ESLint's
+  `complexity` rule, run once).
+- **Older lines:** 0.0.6 is built from `v0.0.5` on branch `0.0.x` and
+  published under the npm dist-tag `legacy-0.0`, so `latest` stays on 1.x.
+  0.0.x copies values by reference and has no clone path, so a single skip of
+  the `__proto__` key in its per-key loop is the whole fix; its own test suite
+  on that branch proves nothing else changed. Further 0.0.x fixes are decided
+  case by case.
+- **v2** keeps both rules: it skips `__proto__` source keys, and its own clone
+  never sets a prototype from data (D14).
