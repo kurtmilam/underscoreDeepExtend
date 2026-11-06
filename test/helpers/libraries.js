@@ -32,6 +32,7 @@ function underscoreEntry(pkg) {
   return {
     family: 'underscore',
     name: 'underscore ' + version(pkg),
+    package: pkg,
     create: function () {
       const _ = require(pkg);
       _.mixin({ deepExtend: factory(_) });
@@ -45,6 +46,7 @@ function lodashEntry(pkg) {
   return {
     family: 'lodash',
     name: 'lodash ' + version(pkg),
+    package: pkg,
     create: function () {
       const _ = require(pkg).runInContext();
       _.mixin({ deepExtend: factory(_) });
@@ -111,4 +113,4 @@ function perLibrary(name, expectations) {
   return has(name) ? expectations[name] : expectations[libraryByName(name).family];
 }
 
-module.exports = { factory, libraries, libraryNames, families, eachLibrary, perLibrary };
+module.exports = { factory, libraries, libraryNames, families, libraryByName, eachLibrary, perLibrary };
