@@ -1,7 +1,8 @@
 # Changelog
 
-Every version published to npm, newest first. Each entry is also the text of
-that version's GitHub release.
+Every version published to npm, newest first by version number, so 0.0.6, a
+later fix for the 0.0.x line, comes after 1.0.1. Each entry is also the text
+of that version's GitHub release.
 
 Dates are when the version was published to npm (UTC). Behavior quirks of the
 current code are listed in [docs/QUIRKS.md](docs/QUIRKS.md); "Q" numbers below
@@ -115,6 +116,34 @@ The first release from the `kurtmilam/underscoreDeepExtend` repository.
 - `package.json`'s homepage, bug tracker and repository now point to
   `kurtmilam/underscoreDeepExtend`.
 
+## [0.0.6] - 2026-12-15
+
+Security release for the 0.0.x line: the fix from 1.1.6 for prototype
+pollution through `__proto__` keys in a source
+([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9),
+CVE-PENDING), built from 0.0.5 and changing nothing else. For users who can't
+move to 1.x yet, since that move changes other behavior (see 1.0.1). Published
+under the npm dist-tag `legacy-0.0`, so a plain install still gets 1.x.
+Reported by CREDIT-PENDING.
+
+### Security
+
+- A source key named `__proto__`, as `JSON.parse` produces it, is now skipped
+  at every depth, whatever its value. Before, it could add or replace
+  properties of `Object.prototype` (and so of every object in the process) or
+  of a class instance's prototype, or replace an object's prototype with
+  `null` (Q20).
+- `__proto__` values that used to throw where they were merged are now
+  skipped too: a string, number, boolean or array, or an object with its own
+  `__proto__` key, each of which 0.0.x threw as a plain string such as
+  "Error: Trying to combine an object with a non-object (\_\_proto\_\_)".
+- Values copied to a key the target lacks are still assigned by reference,
+  so an own `__proto__` key inside them stays, as before, and changes no
+  prototype.
+- `constructor` and `prototype` are unchanged: they merge like any other key.
+- Nothing else changes: the `0.0.x` branch has its own test suite, which pins
+  0.0.5's behavior with every library in the matrix.
+
 ## [0.0.5] - 2014-07-17
 
 The same code as 0.0.4, published again because the 0.0.4 package had a
@@ -176,6 +205,7 @@ AMD and browser globals. Licensed under the GPL v3.
 [1.1.4]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v1.0.4...v1.1.4
 [1.0.4]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v1.0.1...v1.0.4
 [1.0.1]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.5...v1.0.1
+[0.0.6]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.2...v0.0.3
