@@ -20,7 +20,8 @@ return function underscoreDeepExtend(obj) {
 
   _.each(slice.call(arguments, 1), function(source) {
     for (var prop in source) {
-      if (hasOwnProperty.call(source, prop)) {
+      // A "__proto__" key is skipped: merging it would reach the target's prototype.
+      if (hasOwnProperty.call(source, prop) && prop !== '__proto__') {
         if (_.isUndefined(obj[prop]) || _.isFunction(obj[prop]) || _.isNull(source[prop]) || _.isDate(source[prop])) {
           obj[prop] = source[prop];
         }
