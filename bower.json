@@ -6,6 +6,8 @@
     ".gitignore",
     "component.json",
     "package.json",
-    "README.md"
+    "README.md",
+    "test",
+    "package-lock.json"
   ]
 }
