@@ -14,14 +14,14 @@ the commit history and checked by running each version's code with underscore
 and lodash. The version numbers 1.0.0, 1.0.2, 1.0.3 and 1.1.0 through 1.1.3
 were never published.
 
-## [1.1.6] - 2026-12-15
+## [1.1.6] - 2026-12-08
 
 Security release: fixes prototype pollution through `__proto__` keys in a
-source ([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9),
-CVE-PENDING). Every version through 1.1.5 is affected: upgrade to 1.1.6, or,
-on the 0.0.x line, to 0.0.6, which contains only the fix (moving from 0.0.x
-to 1.x changes other behavior).
-Reported by CREDIT-PENDING.
+source ([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9)).
+Every version through 1.1.5 is affected: upgrade to 1.1.6, or, on the 0.0.x
+line, to 0.0.6, which contains only the fix (moving from 0.0.x to 1.x changes
+other behavior).
+Reported by Vishal Suwalka.
 
 ### Security
 
@@ -116,15 +116,15 @@ The first release from the `kurtmilam/underscoreDeepExtend` repository.
 - `package.json`'s homepage, bug tracker and repository now point to
   `kurtmilam/underscoreDeepExtend`.
 
-## [0.0.6] - 2026-12-15
+## [0.0.6] - 2026-12-08
 
 Security release for the 0.0.x line: the fix from 1.1.6 for prototype
 pollution through `__proto__` keys in a source
-([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9),
-CVE-PENDING), built from 0.0.5 and changing nothing else. For users who can't
-move to 1.x yet, since that move changes other behavior (see 1.0.1). Published
-under the npm dist-tag `legacy-0.0`, so a plain install still gets 1.x.
-Reported by CREDIT-PENDING.
+([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9)),
+built from 0.0.5 and changing nothing else. For users who can't move to 1.x
+yet, since that move changes other behavior (see 1.0.1). Published under the
+npm dist-tag `legacy-0.0`, so a plain install still gets 1.x.
+Reported by Vishal Suwalka.
 
 ### Security
 
