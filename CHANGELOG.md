@@ -1,7 +1,8 @@
 # Changelog
 
-Every version published to npm, newest first. Each entry is also the text of
-that version's GitHub release.
+Every version published to npm, newest first by version number, so 0.0.6, a
+later fix for the 0.0.x line, comes after 1.0.1. Each entry is also the text
+of that version's GitHub release.
 
 Dates are when the version was published to npm (UTC). Behavior quirks of the
 current code are listed in [docs/QUIRKS.md](docs/QUIRKS.md); "Q" numbers below
@@ -12,6 +13,34 @@ releases. No changelog was kept at the time, so they were reconstructed from
 the commit history and checked by running each version's code with underscore
 and lodash. The version numbers 1.0.0, 1.0.2, 1.0.3 and 1.1.0 through 1.1.3
 were never published.
+
+## [1.1.6] - 2026-12-08
+
+Security release: fixes prototype pollution through `__proto__` keys in a
+source ([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9)).
+Every version through 1.1.5 is affected: upgrade to 1.1.6, or, on the 0.0.x
+line, to 0.0.6, which contains only the fix (moving from 0.0.x to 1.x changes
+other behavior).
+Reported by Vishal Suwalka.
+
+### Security
+
+- A source key named `__proto__`, as `JSON.parse` produces it, is now skipped
+  at every depth, whatever its value. Before, it could add or replace
+  properties of `Object.prototype` (and so of every object in the process) or
+  of a class instance's prototype, or replace an object's prototype with
+  `null` (Q20).
+- A value copied from a source no longer takes its prototype from its own
+  `__proto__` key. With underscore and lodash 3 as the injected library, such a
+  copy used to inherit the attacker's values; it is now made without that key.
+  With lodash 4 the key stays an ordinary own property, as before.
+- `__proto__` values that used to throw where they were merged are now
+  skipped too: a string, number or boolean ("Trying to combine an object with
+  a non-object (\_\_proto\_\_)"), an array, or an object with its own
+  `__proto__` key.
+- `constructor` and `prototype` are unchanged: they merge like any other key.
+- Nothing else changes: every other behavior is pinned by the test suite and
+  stays the same.
 
 ## [1.1.5] - 2016-05-13
 
@@ -87,6 +116,34 @@ The first release from the `kurtmilam/underscoreDeepExtend` repository.
 - `package.json`'s homepage, bug tracker and repository now point to
   `kurtmilam/underscoreDeepExtend`.
 
+## [0.0.6] - 2026-12-08
+
+Security release for the 0.0.x line: the fix from 1.1.6 for prototype
+pollution through `__proto__` keys in a source
+([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9)),
+built from 0.0.5 and changing nothing else. For users who can't move to 1.x
+yet, since that move changes other behavior (see 1.0.1). Published under the
+npm dist-tag `legacy-0.0`, so a plain install still gets 1.x.
+Reported by Vishal Suwalka.
+
+### Security
+
+- A source key named `__proto__`, as `JSON.parse` produces it, is now skipped
+  at every depth, whatever its value. Before, it could add or replace
+  properties of `Object.prototype` (and so of every object in the process) or
+  of a class instance's prototype, or replace an object's prototype with
+  `null` (Q20).
+- `__proto__` values that used to throw where they were merged are now
+  skipped too: a string, number, boolean or array, or an object with its own
+  `__proto__` key, each of which 0.0.x threw as a plain string such as
+  "Error: Trying to combine an object with a non-object (\_\_proto\_\_)".
+- Values copied to a key the target lacks are still assigned by reference,
+  so an own `__proto__` key inside them stays, as before, and changes no
+  prototype.
+- `constructor` and `prototype` are unchanged: they merge like any other key.
+- Nothing else changes: the `0.0.x` branch has its own test suite, which pins
+  0.0.5's behavior with every library in the matrix.
+
 ## [0.0.5] - 2014-07-17
 
 The same code as 0.0.4, published again because the 0.0.4 package had a
@@ -143,10 +200,12 @@ First release on npm, packaging the gist
 [1868955](https://gist.github.com/1868955) as a module for Node.js (CommonJS),
 AMD and browser globals. Licensed under the GPL v3.
 
+[1.1.6]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v1.1.5...v1.1.6
 [1.1.5]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v1.1.4...v1.1.5
 [1.1.4]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v1.0.4...v1.1.4
 [1.0.4]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v1.0.1...v1.0.4
 [1.0.1]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.5...v1.0.1
+[0.0.6]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.5...v0.0.6
 [0.0.5]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.4...v0.0.5
 [0.0.4]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.3...v0.0.4
 [0.0.3]: https://github.com/kurtmilam/underscoreDeepExtend/compare/v0.0.2...v0.0.3

@@ -1,7 +1,7 @@
 # Quirks log
 
-Behaviors of the current code (1.1.5) that may be bugs, or that consumers may
-not expect. Each one is pinned by tests anyway, so it can only change through a
+Behaviors of the current code (1.1.6) that may be bugs, or that consumers may
+not expect. Q1–Q19 were recorded against 1.1.5; 1.1.6 changes none of them. Each one is pinned by tests anyway, so it can only change through a
 deliberate, documented decision.
 
 Every entry lists the tests that pin it. `test/records.test.js` fails if a
@@ -245,6 +245,57 @@ where none of the three exists (a Web Worker, for example) throws a
 - `test/module-format.test.js`: "does not check define.amd: any global function named define is used"
 
 Decision: change in v2. Fall back to the global object when `window` doesn't exist, and check `define.amd`. Adding that check can change which branch loads, so it needs a major version.
+
+## Prototype keys
+
+### Q20. `__proto__` keys in a source are skipped (since 1.1.6)
+
+Up to 1.1.5, a `__proto__` key in a source, as `JSON.parse` produces it,
+reached prototypes (security advisory GHSA-v972-v5g6-fcg9):
+
+- Merged where the target already had an object (the top level, or any
+  depth, including objects inside arrays), it was read through the
+  prototype chain and merged into the prototype it found:
+  `Object.prototype`, which changed every object in the process, or a class
+  instance's prototype, shared by every instance. With a `null` value, it
+  replaced that target object's prototype with `null`.
+- Copied into a target that lacked the key, underscore's and lodash 3's
+  `_.clone` made it the copy's prototype.
+
+Since 1.1.6 a source key named `__proto__` is skipped, whatever its value, at
+every depth; the keys around it still merge. A value copied from a source keeps
+its usual prototype: when the injected `_.clone` turned an own `__proto__` key
+into the copy's prototype, the copy is made again without that key.
+
+- With lodash 4, whose `_.clone` keeps `__proto__` as an ordinary own
+  property, a copied object keeps that key, as before.
+- A copied array still shares its elements with the source (Q7), so such an
+  element keeps its own `__proto__` key; its prototype is unchanged.
+- Some `__proto__` values threw where they were merged, before 1.1.6: a
+  string, number or boolean ("Trying to combine an object with a non-object
+  (\_\_proto\_\_)"), an array ("Trying to combine an array with a non-array
+  (\_\_proto\_\_)"), and an object with its own `__proto__` key (a
+  `TypeError`). They are now skipped like any other `__proto__` key.
+- 0.0.6, a fix release for the 0.0.x line, skips `__proto__` keys the same
+  way, whatever their value. It has no copy rule: 0.0.x copies values by
+  reference, so a copied object keeps its own `__proto__` key and no
+  prototype changes.
+- `constructor` and `prototype` are ordinary data keys and merge as before.
+
+- `test/prototype-keys.test.js`: "skips a top-level \"__proto__\" key (top)"
+- `test/prototype-keys.test.js`: "skips \"__proto__\" inside an object the target already has (nestedExisting)"
+- `test/prototype-keys.test.js`: "skips a top-level \"__proto__\": null, keeping the target's prototype (nullTop)"
+- `test/prototype-keys.test.js`: "skips {\"__proto__\":{\"toString\":...}}, leaving Object.prototype.toString alone (protoOverride)"
+- `test/prototype-keys.test.js`: "gives a copied object no prototype from its own \"__proto__\" key (nestedNew)"
+- `test/prototype-keys.test.js`: "gives a copied object with \"__proto__\": null the usual prototype (nullNew)"
+- `test/prototype-keys.test.js`: "leaves the prototype of an array element copied from the source untouched (arrayNew)"
+- `test/prototype-keys.test.js`: "still merges the keys before and after a skipped top-level \"__proto__\" (siblingsTop)"
+- `test/prototype-keys.test.js`: "skips a top-level \"__proto__\" with a string value instead of throwing (protoString)"
+- `test/prototype-keys.test.js`: "skips a top-level \"__proto__\" key on a class-instance target, leaving its class's prototype alone (classTarget)"
+- `test/prototype-keys.test.js`: "skips \"__proto__\" keys and gives no merged object a prototype from the data"
+- `test/characterization/data-keys.test.js`: "copies {\"constructor\":{\"prototype\":...}} as data and leaves Object and Object.prototype alone"
+
+Decision: keep. Changed in 1.1.6 as a security fix (D15); v2 skips `__proto__` keys the same way and never sets a prototype from data (D14).
 
 ## Documentation
 

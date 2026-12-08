@@ -13,6 +13,31 @@
   (function (m) { window['underscoreDeepExtend'] = m(); })
 )(function () { return function(_) {
 
+// A shallow copy of an object's own enumerable properties, without its own
+// "__proto__" key, if it has one.
+var withoutProtoKey = function (source) {
+      return Object.keys(source).reduce(function (copy, key) {
+        if (key !== '__proto__') {
+          copy[key] = source[key];
+        }
+        return copy;
+      }, {});
+    },
+
+    // _.clone(value), except when value has an own "__proto__" key (as
+    // JSON.parse produces) and the injected library's clone turned that key
+    // into the copy's prototype. Then the copy is made without the key, so a
+    // merged value never gets its prototype from the data being merged.
+    cloneValue = function (value) {
+      var copy = _.clone(value);
+      if (typeof value === 'object' && value !== null &&
+          Object.prototype.hasOwnProperty.call(value, '__proto__') &&
+          Object.getPrototypeOf(copy) === Object.getOwnPropertyDescriptor(value, '__proto__').value) {
+        return _.clone(withoutProtoKey(value));
+      }
+      return copy;
+    };
+
 return function underscoreDeepExtend(obj) {
   var parentRE = /#{\s*?_\s*?}/,
       source,
@@ -24,7 +49,7 @@ return function underscoreDeepExtend(obj) {
       procAssign = function (oProp, sProp, propName) {
         // Perform a straight assignment
         // Assign for object properties & return for array members
-        return obj[propName] = _.clone(sProp);
+        return obj[propName] = cloneValue(sProp);
       },
   
       hasRegex = function (oProp, sProp) {
@@ -69,6 +94,12 @@ return function underscoreDeepExtend(obj) {
       },
 
       procMain = function(propName) {
+        // A "__proto__" key in a source is skipped: merging it would read and
+        // write the target's prototype instead of an ordinary property.
+        if (propName === '__proto__') {
+          return;
+        }
+
         var oProp = obj[propName],
             sProp = source[propName];
           

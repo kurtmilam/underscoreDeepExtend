@@ -31,11 +31,25 @@ test('CHANGELOG.md has an entry for every version published to npm through 1.1.5
   assert.deepEqual(published.filter(function (v) { return listed.indexOf(v) === -1; }), []);
 });
 
-test('CHANGELOG.md entries are unique, newest first, with non-increasing dates', function () {
+function line(version) {
+  return version.split('.').slice(0, 2).join('.');
+}
+
+test('CHANGELOG.md entries are unique and newest first by version number', function () {
   entries.slice(1).forEach(function (e, i) {
     const newer = entries[i];
     assert.ok(compareVersions(newer.version, e.version) > 0, newer.version + ' should come before ' + e.version);
-    assert.ok(newer.date >= e.date, newer.version + ' is dated before ' + e.version);
+  });
+});
+
+// A fix for an older line (0.0.6, published after 1.1.5) sits with its line,
+// so dates only have to be non-increasing within each major.minor line.
+test('CHANGELOG.md entries have non-increasing dates within each major.minor line', function () {
+  entries.forEach(function (e, i) {
+    const older = entries.slice(i + 1).filter(function (o) { return line(o.version) === line(e.version); })[0];
+    if (older) {
+      assert.ok(e.date >= older.date, e.version + ' is dated before ' + older.version);
+    }
   });
 });
 
