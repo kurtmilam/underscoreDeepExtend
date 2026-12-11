@@ -17,7 +17,8 @@ were never published.
 ## [1.1.6] - 2026-12-08
 
 Security release: fixes prototype pollution through `__proto__` keys in a
-source ([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9)).
+source ([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9),
+[CVE-2026-150275](https://www.cve.org/CVERecord?id=CVE-2026-150275)).
 Every version through 1.1.5 is affected: upgrade to 1.1.6, or, on the 0.0.x
 line, to 0.0.6, which contains only the fix (moving from 0.0.x to 1.x changes
 other behavior).
@@ -120,7 +121,8 @@ The first release from the `kurtmilam/underscoreDeepExtend` repository.
 
 Security release for the 0.0.x line: the fix from 1.1.6 for prototype
 pollution through `__proto__` keys in a source
-([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9)),
+([GHSA-v972-v5g6-fcg9](https://github.com/kurtmilam/underscoreDeepExtend/security/advisories/GHSA-v972-v5g6-fcg9),
+[CVE-2026-150275](https://www.cve.org/CVERecord?id=CVE-2026-150275)),
 built from 0.0.5 and changing nothing else. For users who can't move to 1.x
 yet, since that move changes other behavior (see 1.0.1). Published under the
 npm dist-tag `legacy-0.0`, so a plain install still gets 1.x.
