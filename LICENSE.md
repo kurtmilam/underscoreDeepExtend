@@ -1,6 +1,6 @@
 Released under the MIT License:
 
-implementation: Copyright (C) 2012-2013 Kurt Milam - http://xioup.com
+implementation: Copyright (C) 2012-2026 Kurt Milam - http://xioup.com
   - source: https://gist.github.com/1868955NPM
 packaging: Copyright (C) 2012-2014 Pierre-Yves Gérardy
   - github: https://github.com/pygy/underscodeDeepExtend

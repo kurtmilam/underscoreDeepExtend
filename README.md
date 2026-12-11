@@ -1,13 +1,10 @@
-# <a id="deepExtend"></a> _.deepExtend &middot; [![Gitter](https://img.shields.io/gitter/room/xioup/chat.js.svg)](https://gitter.im/xioup/chat) [![GitHub stars](https://img.shields.io/github/stars/xioup/underscoredeepextend.svg?style=social)](https://github.com/xioup/underscoredeepextend) [![npm](https://img.shields.io/npm/dt/underscore-deep-extend.svg)](https://www.npmjs.com/package/underscore-deep-extend)
+# <a id="deepExtend"></a> _.deepExtend &middot; [![GitHub stars](https://img.shields.io/github/stars/xioup/underscoredeepextend.svg?style=social)](https://github.com/xioup/underscoredeepextend) [![npm](https://img.shields.io/npm/dt/underscore-deep-extend.svg)](https://www.npmjs.com/package/underscore-deep-extend)
 
 A deep extend implementation with added sugar for [underscore](http://underscorejs.org/), [lodash](http://lodash.com/) and friends.
 
 Based conceptually on the [_.extend()](http://underscorejs.org/#extend) function in underscore.js.
 
 [![npm version](https://badge.fury.io/js/underscore-deep-extend.svg)](http://badge.fury.io/js/underscore-deep-extend)
-[![Bower version](https://badge.fury.io/bo/underscore-deep-extend.svg)](https://badge.fury.io/bo/underscore-deep-extend)
-[![](https://david-dm.org/xioup/underscoredeepextend.svg)](https://david-dm.org/xioup/underscoredeepextend)
-[![](https://david-dm.org/xioup/underscoredeepextend/dev-status.svg)](https://david-dm.org/xioup/underscoredeepextend?type=dev)
 
 ## Installation:
 
@@ -19,7 +16,12 @@ One of
 
 - [underscore.js](http://underscorejs.org/)
 - [lodash.js](http://lodash.com/)
-- another clone that provides `_.each`, `_.is(Array|Date|Null|Object|String|Undefined)`, `_.clone` and `_.reject`.
+- another library that provides `_.each`, `_.isArray`, `_.isDate`, `_.isFunction`,
+  `_.isNull`, `_.isObject`, `_.isString`, `_.isUndefined`, `_.clone` and `_.reject`.
+
+Mix the function in under the name `deepExtend`, as shown below. Nested objects
+and arrays are merged by calling `_.deepExtend`, so under any other name merging
+them throws a TypeError.
 
 ## Usage:
 
@@ -56,36 +58,28 @@ number of objects as arguments, giving you fine-grained control over your config
   ```
   output: `http://www.example.com/path/to/file.html`
 
-- parentRE also acts as a placeholder, which can be useful when you need to change one value in an array, while
-  leaving the others untouched. example:
+- `#{_}` also works as a placeholder in an array. To keep a parent element
+  unchanged, use `"#{_}"` for a string, `{}` for an object and `[]` for an
+  array. Elements past the end of a shorter child array are left as they are:
 
   ``` Javascript
-  const arr = _.deepExtend( [ 100,    { id: 1234 }, true,  "foo",  [ 250, 500] ]
-                          , [ "#{_}", "#{_}",       false, "#{_}", "#{_}" ]
+  const arr = _.deepExtend( [ "foo",  { id: 1234 }, true,  [ 250, 500 ], 100 ]
+                          , [ "#{_}", {},           false, [] ]
                           )
   console.log( arr )
   ```
-  output: `[ 100, { id: 1234 }, false, "foo", [ 250, 500 ] ]`
+  output: `[ "foo", { id: 1234 }, false, [ 250, 500 ], 100 ]`
 
-- The previous example can also be written like this:
+- Caution: `#{_}` converts the parent value to a string, so use it only for
+  string parents. A number, boolean, object or array becomes its string form:
 
   ``` Javascript
-  const arr = _.deepExtend( [ 100,    { id: 1234 }, true,  "foo",  [ 250, 500 ] ]
-                          , [ "#{_}", {},           false, "#{_}", [ ] ]
+  const arr = _.deepExtend( [ 100,    { id: 1234 }, [ 250, 500 ] ]
+                          , [ "#{_}", "#{_}",       "#{_}" ]
                           )
   console.log( arr )
   ```
-  output: `[ 100, { id: 1234 }, false, "foo", [ 250, 500 ] ]`
-
-- And also like this:
-
-  ``` Javascript
-  const arr = _.deepExtend( [ 100,    { id: 1234 }, true, "foo", [ 250, 500 ] ]
-                          , [ "#{_}", {},           false ]
-                          )
-  console.log( arr )
-  ```
-  output: `[ 100, { id: 1234 }, false, "foo", [ 250, 500 ] ]`
+  output: `[ "100", "[object Object]", "250,500" ]`
 
 - Array order is important. example:
 
@@ -99,20 +93,34 @@ number of objects as arguments, giving you fine-grained control over your config
   output: `[ 1, 4, 3, 2 ]`
 
 
-- You can remove an array element set in a parent object by setting the same index value to null in a child object. Example:
+- To remove an element from a nested array, set the same index to `null` in the
+  child. Later elements move down one place:
 
   ``` Javascript
-  const obj = _.deepExtend( { arr: [ 1,      2,   3, 4 ] }
+  const obj = _.deepExtend( { arr: [ "a",    "b",  "c", "d" ] }
                           , { arr: [ "#{_}", null ] }
                           )
-  
+
   console.log( obj.arr )
   ```
-  output: `[ 1, 3, 4 ]`
-  
+  output: `[ "a", "c", "d" ]`
+
+  This works only where the child's array is merged into one the parent already
+  holds. It then removes every `null` from the merged result, including any
+  already in the parent's array. A `null` stays in a top-level array (the first
+  argument). It also stays where the parent holds nothing or `null` at that key:
+  the child's array is then copied, not merged.
+
+## Support
+
+1.x is the current line. When 2.0.0 is released, 1.x will receive security
+fixes only until at least December 31, 2030. The commitment will then be
+reviewed. [SECURITY.md](https://github.com/kurtmilam/underscoreDeepExtend/blob/master/SECURITY.md)
+lists the supported versions and explains how to report a vulnerability.
+
 ## License
 
-Copyright (C) 2012-2017 Kurt Milam - http://xioup.com 
+Copyright (C) 2012-2026 Kurt Milam - http://xioup.com 
 
 License: MIT
 

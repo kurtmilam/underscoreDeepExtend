@@ -144,6 +144,8 @@ and an array assigned to a new key is not filtered either.
 
 Decision: keep. Removing nulls from merged nested arrays is the documented way to delete elements. The README will say exactly where it applies. In v2 the nulls are removed from the result only, never from the target's own array (D14).
 
+README updated (PR #11); the v2 change is still open.
+
 ### Q10. A merged nested array is both mutated and replaced
 
 The original nested array is mutated in place (nulls included), then replaced
@@ -235,6 +237,8 @@ mixed-in `deepExtend`.
 
 Decision: docs fix. The README lists every injected method the code calls. No behavior change.
 
+Done: README corrected (PR #11).
+
 ### Q18. Loading without `module`, `define` or `window` throws
 
 The browser-global branch assigns to `window` directly, so loading the file
@@ -301,7 +305,7 @@ Decision: keep. Changed in 1.1.6 as a security fix (D15); v2 skips `__proto__` k
 
 ### Q19. Four README examples show output the code doesn't produce
 
-See Q1. The tests pin the real output and are marked "README DISCREPANCY".
+See Q1. The tests pin the real output and are marked "README DISCREPANCY" (the README's examples up to 1.1.6).
 
 - `test/characterization/readme.test.js`: "README DISCREPANCY: #{_} placeholders stringify non-string parent values"
 - `test/characterization/readme.test.js`: "README DISCREPANCY: {} and [] keep the parent object/array, but #{_} still stringifies the number"
@@ -309,3 +313,5 @@ See Q1. The tests pin the real output and are marked "README DISCREPANCY".
 - `test/characterization/readme.test.js`: "README DISCREPANCY: null removes a nested array element, but #{_} stringifies the kept number"
 
 Decision: docs fix. The README examples show the output 1.x actually produces. v2's README follows from the Q1 decision.
+
+Done: README corrected (PR #11).

@@ -1,10 +1,10 @@
 'use strict';
 
-// Every example from README.md, pinned to what 1.1.5 ACTUALLY returns.
+// Every example from README.md, pinned to what the code actually returns.
 //
-// Several examples do not match the output the README claims. Those are marked
-// "README DISCREPANCY" below. Per compatibility policy V.A, the tests pin the
-// real behavior; whether to fix the code or the README is a separate decision.
+// The tests marked "README DISCREPANCY" pin examples from the README up to
+// 1.1.6, which claimed output the code doesn't produce (quirk Q19). The README
+// now shows the examples further down, with their real output.
 
 const { it } = require('node:test');
 const assert = require('node:assert/strict');
@@ -20,7 +20,7 @@ eachLibrary(function (_) {
   });
 
   it('README DISCREPANCY: #{_} placeholders stringify non-string parent values', function () {
-    // README claims: [ 100, { id: 1234 }, false, "foo", [ 250, 500 ] ]
+    // The README up to 1.1.6 claimed: [ 100, { id: 1234 }, false, "foo", [ 250, 500 ] ]
     const arr = _.deepExtend(
       [100, { id: 1234 }, true, 'foo', [250, 500]],
       ['#{_}', '#{_}', false, '#{_}', '#{_}']
@@ -29,7 +29,7 @@ eachLibrary(function (_) {
   });
 
   it('README DISCREPANCY: {} and [] keep the parent object/array, but #{_} still stringifies the number', function () {
-    // README claims: [ 100, { id: 1234 }, false, "foo", [ 250, 500 ] ]
+    // The README up to 1.1.6 claimed: [ 100, { id: 1234 }, false, "foo", [ 250, 500 ] ]
     const arr = _.deepExtend(
       [100, { id: 1234 }, true, 'foo', [250, 500]],
       ['#{_}', {}, false, '#{_}', []]
@@ -38,7 +38,7 @@ eachLibrary(function (_) {
   });
 
   it('README DISCREPANCY: a shorter child array leaves trailing parent elements untouched', function () {
-    // README claims: [ 100, { id: 1234 }, false, "foo", [ 250, 500 ] ]
+    // The README up to 1.1.6 claimed: [ 100, { id: 1234 }, false, "foo", [ 250, 500 ] ]
     const arr = _.deepExtend(
       [100, { id: 1234 }, true, 'foo', [250, 500]],
       ['#{_}', {}, false]
@@ -51,7 +51,7 @@ eachLibrary(function (_) {
   });
 
   it('README DISCREPANCY: null removes a nested array element, but #{_} stringifies the kept number', function () {
-    // README claims: [ 1, 3, 4 ]
+    // The README up to 1.1.6 claimed: [ 1, 3, 4 ]
     const obj = _.deepExtend(
       { arr: [1, 2, 3, 4] },
       { arr: ['#{_}', null] }
@@ -64,5 +64,29 @@ eachLibrary(function (_) {
     const result = _.deepExtend(myObj, { b: 2 }, { c: 3 }, { d: 4 });
     assert.equal(result, myObj);
     assert.deepEqual(myObj, { a: 1, b: 2, c: 3, d: 4 });
+  });
+
+  it('keeps parent elements with "#{_}" for a string, {} for an object, [] for an array and a shorter child array', function () {
+    const arr = _.deepExtend(
+      ['foo', { id: 1234 }, true, [250, 500], 100],
+      ['#{_}', {}, false, []]
+    );
+    assert.deepEqual(arr, ['foo', { id: 1234 }, false, [250, 500], 100]);
+  });
+
+  it('README caution: #{_} turns a number, object or array parent into its string form', function () {
+    const arr = _.deepExtend(
+      [100, { id: 1234 }, [250, 500]],
+      ['#{_}', '#{_}', '#{_}']
+    );
+    assert.deepEqual(arr, ['100', '[object Object]', '250,500']);
+  });
+
+  it('removes a nested array element set to null, moving later elements down', function () {
+    const obj = _.deepExtend(
+      { arr: ['a', 'b', 'c', 'd'] },
+      { arr: ['#{_}', null] }
+    );
+    assert.deepEqual(obj.arr, ['a', 'c', 'd']);
   });
 });

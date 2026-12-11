@@ -4,9 +4,10 @@
 // are public API (compatibility policy V.B): anyone injecting a custom or
 // partial library depends on this exact set.
 //
-// The README's dependency list names each, isArray, isDate, isNull, isObject,
-// isString, isUndefined, clone and reject. The code also uses isFunction, and
-// deepExtend itself (which must be mixed in).
+// Up to 1.1.6, the README's dependency list named each, isArray, isDate, isNull,
+// isObject, isString, isUndefined, clone and reject. The code also uses
+// isFunction, and deepExtend itself (which must be mixed in). The README now
+// names all of them (quirk Q17).
 
 const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
@@ -65,7 +66,7 @@ libraries.forEach(function (lib) {
   });
 });
 
-describe('without isFunction (it is missing from the README\'s dependency list)', function () {
+describe('without isFunction (missing from the README\'s dependency list up to 1.1.6)', function () {
   it('throws TypeError as soon as a key is processed', function () {
     const lodash = require('lodash').runInContext();
     const minimal = {};
