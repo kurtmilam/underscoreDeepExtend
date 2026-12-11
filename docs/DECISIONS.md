@@ -418,3 +418,22 @@ global pollution in 0.0.1–0.0.5 and 1.1.5 (0.0.1 also through a
   case by case.
 - **v2** keeps both rules: it skips `__proto__` source keys, and its own clone
   never sets a prototype from data (D14).
+
+## D16. Supported lines and security policy (2026-12-11, decided)
+
+`SECURITY.md` states which release lines receive security fixes and how to
+report a vulnerability. The policy behind it:
+
+- **1.x** is supported. A fix ships as a new 1.x patch release built from the
+  latest 1.x tag. Earlier 1.x releases are not patched.
+- **0.0.x** receives fixes case by case (D15, "Older lines"). The maintainer
+  decides per vulnerability, weighing 0.0.x's share of downloads at the time.
+  A 0.0.x fix is built from the latest 0.0.x tag on branch `0.0.x` and
+  published under the dist-tag `legacy-0.0`.
+- **After 2.0.0,** 1.x receives security fixes only, until at least
+  2030-12-31, when the commitment is reviewed. The date also appears in the
+  README and in 2.0.0's changelog entry. Any change to it is recorded here.
+  The 2.0.0 release adds a 2.x row to `SECURITY.md`.
+- **Reports** arrive through GitHub's private vulnerability reporting and are
+  handled in a private security advisory. The CVE is requested through
+  GitHub. Duplicate reports follow the rules in `SECURITY.md`.
